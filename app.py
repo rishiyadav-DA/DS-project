@@ -87,6 +87,101 @@ COMPANIES = {
     "Meta Platforms, Inc.": "META",
     "Tesla, Inc.": "TSLA",
     "NVIDIA Corporation": "NVDA",
+    "Berkshire Hathaway Inc.": "BRK.B",
+    "JPMorgan Chase & Co.": "JPM",
+    "Johnson & Johnson": "JNJ",
+    "Visa Inc.": "V",
+    "UnitedHealth Group Incorporated": "UNH",
+    "Procter & Gamble Company": "PG",
+    "Mastercard Incorporated": "MA",
+    "Home Depot, Inc.": "HD",
+    "Exxon Mobil Corporation": "XOM",
+    "Bank of America Corporation": "BAC",
+    "Walt Disney Company": "DIS",
+    "Pfizer Inc.": "PFE",
+    "AbbVie Inc.": "ABBV",
+    "Merck & Co., Inc.": "MRK",
+    "PepsiCo, Inc.": "PEP",
+    "Coca-Cola Company": "KO",
+    "Chevron Corporation": "CVX",
+    "Intel Corporation": "INTC",
+    "Cisco Systems, Inc.": "CSCO",
+    "Adobe Inc.": "ADBE",
+    "Salesforce, Inc.": "CRM",
+    "Netflix, Inc.": "NFLX",
+    "Oracle Corporation": "ORCL",
+    "Walmart Inc.": "WMT",
+    "McDonald's Corporation": "MCD",
+    "Nike, Inc.": "NKE",
+    "Texas Instruments Incorporated": "TXN",
+    "Qualcomm Incorporated": "QCOM",
+    "Costco Wholesale Corporation": "COST",
+    "Thermo Fisher Scientific Inc.": "TMO",
+    "Medtronic plc": "MDT",
+    "Danaher Corporation": "DHR",
+    "Abbott Laboratories": "ABT",
+    "Eli Lilly and Company": "LLY",
+    "Amgen Inc.": "AMGN",
+    "Gilead Sciences, Inc.": "GILD",
+    "Intuitive Surgical, Inc.": "ISRG",
+    "Zoetis Inc.": "ZTS",
+    "Cigna Group": "CI",
+    "Regeneron Pharmaceuticals, Inc.": "REGN",
+    "Vertex Pharmaceuticals Incorporated": "VRTX",
+    "Broadcom Inc.": "AVGO",
+    "Analog Devices, Inc.": "ADI",
+    "Micron Technology, Inc.": "MU",
+    "Fidelity National Information Services": "FIS",
+    "FedEx Corporation": "FDX",
+    "Deere & Company": "DE",
+    "General Motors Company": "GM",
+    "Ford Motor Company": "F",
+    "General Electric Company": "GE",
+    "Boeing Company": "BA",
+    "Caterpillar Inc.": "CAT",
+    "3M Company": "MMM",
+    "International Business Machines Corporation": "IBM",
+    "Altria Group, Inc.": "MO",
+    "Philip Morris International Inc.": "PM",
+    "Colgate-Palmolive Company": "CL",
+    "Kimberly-Clark Corporation": "KMB",
+    "Estée Lauder Companies Inc.": "EL",
+    "Ross Stores, Inc.": "ROST",
+    "TJX Companies, Inc.": "TJX",
+    "Dollar General Corporation": "DG",
+    "Dollar Tree, Inc.": "DLTR",
+    "eBay Inc.": "EBAY",
+    "Etsy, Inc.": "ETSY",
+    "PayPal Holdings, Inc.": "PYPL",
+    "Block, Inc.": "SQ",
+    "Shopify Inc.": "SHOP",
+    "Twilio Inc.": "TWLO",
+    "Snowflake Inc.": "SNOW",
+    "Palantir Technologies Inc.": "PLTR",
+    "Zscaler, Inc.": "ZS",
+    "CrowdStrike Holdings, Inc.": "CRWD",
+    "Datadog, Inc.": "DDOG",
+    "Okta, Inc.": "OKTA",
+    "DocuSign, Inc.": "DOCU",
+    "Roku, Inc.": "ROKU",
+    "Uber Technologies, Inc.": "UBER",
+    "Lyft, Inc.": "LYFT",
+    "Rivian Automotive, Inc.": "RIVN",
+    "Lucid Group, Inc.": "LCID",
+    "SoFi Technologies, Inc.": "SOFI",
+    "Robinhood Markets, Inc.": "HOOD",
+    "American Express Company": "AXP",
+    "S&P Global Inc.": "SPGI",
+    "Union Pacific Corporation": "UNP",
+    "Honeywell International Inc.": "HON",
+    "Lowe's Companies, Inc.": "LOW",
+    "Starbucks Corporation": "SBUX",
+    "NextEra Energy, Inc.": "NEE",
+    "United Parcel Service, Inc.": "UPS",
+    "Southern Company": "SO",
+    "Dominion Energy, Inc.": "D",
+    "Exelon Corporation": "EXC",
+    "Duke Energy Corporation": "DUK"
 }
 
 MODEL_DIR = '../saved_models'
@@ -257,7 +352,7 @@ def add_enhanced_features(df):
 
     # Lagged features - REDUCED
     for lag in [1, 2, 5]:
-        df[f'Close_Lag_{lag}'] = df['Close'].shift(lag).fillna(method='bfill')
+        df[f'Close_Lag_{lag}'] = df['Close'].shift(lag).bfill()
         df[f'RSI_Lag_{lag}'] = df['RSI'].shift(lag).fillna(50)
 
     return df
@@ -268,8 +363,11 @@ def add_enhanced_features(df):
 def download_vader():
     try:
         nltk.data.find('sentiment/vader_lexicon.zip')
-    except (LookupError, nltk.downloader.DownloadError):
-        nltk.download('vader_lexicon', quiet=True)
+    except LookupError:
+        try:
+            nltk.download('vader_lexicon', quiet=True, raise_on_error=True)
+        except Exception as e:
+            print(f"Failed to download vader_lexicon: {e}")
 
 
 download_vader()
@@ -587,7 +685,7 @@ with st.spinner("🔬 Calculating technical indicators..."):
 
     indicator_cols = [col for col in stock_df_full.columns
                       if col not in ['Date', 'Open', 'High', 'Low', 'Close', 'Volume', 'Sentiment', 'Num_News']]
-    stock_df_full[indicator_cols] = stock_df_full[indicator_cols].fillna(method='ffill')
+    stock_df_full[indicator_cols] = stock_df_full[indicator_cols].ffill()
     stock_df_full.dropna(inplace=True)
 
 if stock_df_full.empty or len(stock_df_full) < 100:
