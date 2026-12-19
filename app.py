@@ -353,7 +353,7 @@ def add_enhanced_features(df):
 
     # Lagged features - REDUCED
     for lag in [1, 2, 5]:
-        df[f'Close_Lag_{lag}'] = df['Close'].shift(lag).fillna(method='bfill')
+        df[f'Close_Lag_{lag}'] = df['Close'].shift(lag).bfill()
         df[f'RSI_Lag_{lag}'] = df['RSI'].shift(lag).fillna(50)
 
     return df
@@ -741,7 +741,7 @@ with st.spinner("🔬 Calculating technical indicators..."):
 
     indicator_cols = [col for col in stock_df_full.columns
                       if col not in ['Date', 'Open', 'High', 'Low', 'Close', 'Volume', 'Sentiment', 'Num_News']]
-    stock_df_full[indicator_cols] = stock_df_full[indicator_cols].fillna(method='ffill')
+    stock_df_full[indicator_cols] = stock_df_full[indicator_cols].ffill()
     stock_df_full.dropna(inplace=True)
 
 if stock_df_full.empty or len(stock_df_full) < 100:
