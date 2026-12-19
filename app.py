@@ -572,7 +572,7 @@ def make_prediction_for_horizon(stock_df_full, models, scaler, feature_names, th
     combined_data['Sentiment_MA_3'] = combined_data['Sentiment'].rolling(window=3, min_periods=1).mean()
     combined_data = add_enhanced_features(combined_data)
     combined_data.replace([np.inf, -np.inf], np.nan, inplace=True)
-    combined_data.fillna(method='ffill', inplace=True)
+    combined_data.ffill(inplace=True)
     combined_data.dropna(inplace=True)
 
     # Get prediction row
