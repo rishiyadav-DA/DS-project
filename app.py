@@ -361,18 +361,22 @@ def add_enhanced_features(df):
 
 # --- NLTK VADER Setup ---
 @st.cache_resource
-def download_vader():
+def load_sia():
+    nltk_dir = "/tmp/nltk_data"
+    os.makedirs(nltk_dir, mode=0o700, exist_ok=True)
+    os.chmod(nltk_dir, 0o700)
+
+    if nltk_dir not in nltk.data.path:
+        nltk.data.path.insert(0, nltk_dir)
+
     try:
         nltk.data.find("sentiment/vader_lexicon.zip")
     except LookupError:
-        nltk.download("vader_lexicon")
+        nltk.download("vader_lexicon", download_dir=nltk_dir, quiet=True)
 
-# This line actually runs the download
-download_vader()
+    return SentimentIntensityAnalyzer()
 
-
-download_vader()
-SIA = SentimentIntensityAnalyzer()
+SIA = load_sia()
 
 
 # --- Caching Data & Model Loading ---
